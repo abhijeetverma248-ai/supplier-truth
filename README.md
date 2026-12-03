@@ -1,21 +1,24 @@
-# Supplier Truth — Real-Time Invoice Fraud Blocker
-Built on Confluent Intelligence (Kafka + Flink SQL + Streaming Agents)
+# Supplier Truth - Real-Time Invoice Fraud Blocker
 
-## Problem
-Finance teams pay first, audit weeks later. By then fraud money is gone.
+Supplier Truth checks invoices before payment, helping finance teams identify
+potentially fraudulent invoices, unusual price changes, and suspicious invoice
+volume before money leaves the business.
 
-## Solution
-Every invoice is scored in <60 seconds BEFORE payment:
+The demo scores each invoice using four checks:
 - Mule Network check
 - Price Drift check
 - Invoice Velocity Spike check
 - Benford + Round-Number check
 
-Truth Score 0-100: 90+ APPROVE | 60-89 REVIEW | <60 BLOCK
+Each invoice receives a Truth Score from 0 to 100:
+90+ APPROVE | 60-89 REVIEW | below 60 BLOCK
 
-## Run it (2 mins, no Confluent credentials needed for local demo)
-Create and activate a virtual environment first so the demo's pinned packages do
-not conflict with packages installed for other projects.
+## Run it (no Confluent credentials needed for local demo)
+
+Create and activate a virtual environment first so the demo's pinned packages
+do not conflict with packages installed for other projects.
+
+On Windows PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -35,15 +38,19 @@ Then start the app:
 
 ```bash
 python app.py
-# Open http://localhost:8000
-# Click "Run Demo" — watch 3 invoices get APPROVE / REVIEW / BLOCK live
 ```
 
-## Confluent version (for judges / production)
-See `flink.sql` — same logic as `fraud_engine.py`, written as Flink SQL for Confluent Intelligence.
-Topics: `invoices` -> Flink SQL -> `scored_invoices` -> `blocked_invoices`
-Real-Time Context Engine (MCP) serves the "Why was this blocked?" explanation.
+Open http://localhost:8000 and click "Run Demo" to score three sample invoices.
 
-## Measurable Benefit
-Company paying Rs.10 Cr/year to suppliers: blocking 2% fraud = Rs.20 Lakh saved/year.
-Audit time: days -> 60 seconds per invoice.
+## Confluent version
+
+See `flink.sql` for the same scoring logic in Flink SQL.
+Topics: `invoices` -> Flink SQL -> `scored_invoices` -> `blocked_invoices`.
+The Real-Time Context Engine (MCP) serves the "Why was this blocked?"
+explanation.
+
+## Measurable benefit
+
+For a company paying Rs. 10 Cr per year to suppliers, blocking 2% fraud could
+save Rs. 20 Lakh per year. The demo also illustrates reducing invoice review
+time from days to seconds.
