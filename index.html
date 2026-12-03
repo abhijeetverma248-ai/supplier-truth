@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1>
+<title>Supplier Truth — Real-Time Fraud Blocker</title>
+<style>body{font-family:system-ui;max-width:900px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0}h1{font-size:28px}h1 span{color:#22c55e}.card{background:#1e293b;border-radius:12px;padding:16px;margin:12px 0}button{background:#22c55e;border:0;padding:12px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-size:16px}label{display:block;margin-top:8px}input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff}.APPROVE{color:#22c55e}.REVIEW{color:#facc15}.BLOCK{color:#ef4444}.badge{font-weight:800}small{color:#94a3b8}</style></head>
+<body><h1>Supplier Truth <span>- Block fraud BEFORE payment</span></h1>
+<p>Built on Confluent Intelligence: Kafka + Flink SQL + Streaming Agents. Every invoice scored in &lt;60s.</p>
+<p><small>Truth Score: 90+ APPROVE &nbsp;|&nbsp; 60-89 REVIEW &nbsp;|&nbsp; &lt;60 BLOCK</small></p>
+<button onclick="runDemo()">Run Live Demo (3 invoices)</button>
+<div id="results"></div>
+<h2>Try your own invoice</h2><div class="card">
+<label for="iid">Invoice ID</label><input id="iid" value="INV-9001" placeholder="Invoice ID">
+<label for="sid">Supplier ID (try SUP-303 for fraud)</label><input id="sid" value="SUP-303" placeholder="Supplier ID">
+<label for="sname">Supplier name</label><input id="sname" value="Vertex Traders">
+<label for="amt">Invoice amount (Rs.)</label><input id="amt" type="number" value="500000">
+<label for="bank">Bank account</label><input id="bank" value="SBI-XXXX9999" placeholder="Bank account">
+<button onclick="scoreOne()">Score This Invoice</button><div id="one"></div></div>
+<script>
+function card(r){return `<div class="card"><b>${r.invoice_id} - ${r.supplier_name}</b> - Rs.${Number(r.amount).toLocaleString('en-IN')}<br>Truth Score: <b class="${r.decision}">${r.truth_score}/100</b> &nbsp; <span class="badge ${r.decision}">${r.decision}</span><br><small>${r.reasons.join('<br>')}</small><br><small>Penalties: ${JSON.stringify(r.penalties)} | Price drift: ${r.price_drift_pct}%</small></div>`}
+async function runDemo(){let d=await (await fetch('/demo')).json();document.getElementById('results').innerHTML='<h2>Live Stream — Kafka topic: invoices → Flink SQL</h2>'+d.map(card).join('')}
+async function scoreOne(){let b={invoice_id:iid.value,supplier_id:sid.value,supplier_name:sname.value,amount:Number(amt.value),bank_account:bank.value,gst:''};let r=await (await fetch('/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();document.getElementById('one').innerHTML=card(r)}
+</script></body></html>
